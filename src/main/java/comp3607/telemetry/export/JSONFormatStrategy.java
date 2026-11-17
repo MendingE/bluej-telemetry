@@ -9,10 +9,35 @@ import comp3607.telemetry.reporting.ReportAggregator;
 import java.io.File;
 import java.util.List;
 
+/**
+ * Exports telemetry events and session statistics as a formatted JSON file.
+ *
+ * <p>
+ * The generated JSON contains session metadata, including timing information,
+ * compilation statistics, and class creation counts, alongside the recorded
+ * telemetry events.
+ * </p>
+ */
 public class JSONFormatStrategy implements fileFormatStrategy {
 
+    /**
+     * Placeholder student ID included in the exported session metadata.
+     */
     public static final String STUDENT_ID_PLACEHOLDER = "816000000";
 
+    /**
+     * Generates a JSON file containing telemetry events and aggregated
+     * session statistics.
+     *
+     * @param events   the telemetry events to export
+     * @param filePath the destination path for the generated JSON file
+     *
+     *                 <p>
+     *                 If an error occurs during generation or writing, an error
+     *                 message
+     *                 is printed to the console.
+     *                 </p>
+     */
     @Override
     public void generateFile(List<eventTelemetry> events, String filePath) {
         ObjectMapper mapper = new ObjectMapper();

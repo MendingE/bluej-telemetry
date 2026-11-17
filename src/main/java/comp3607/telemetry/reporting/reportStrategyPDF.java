@@ -11,8 +11,25 @@ import java.io.FileOutputStream;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Generates PDF reports containing summaries and statistics about
+ * recorded BlueJ telemetry events.
+ *
+ * Implements the fileFormatStrategy interface to provide PDF export
+ * functionality.
+ */
 public class reportStrategyPDF implements fileFormatStrategy {
 
+    /**
+     * Generates a PDF report from the supplied telemetry events.
+     *
+     * The report includes session duration, active coding time, idle time,
+     * compilation statistics, compilation error frequencies, and a
+     * class creation timeline.
+     *
+     * @param events   the list of telemetry events to include in the report
+     * @param filePath the destination path where the PDF report will be saved
+     */
     @Override
     public void generateFile(List<eventTelemetry> events, String filePath) {
         Document document = new Document();

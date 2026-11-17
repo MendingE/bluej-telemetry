@@ -67,4 +67,20 @@ class ExportTest {
         assertEquals(0, root.get("sessionMetadata").get("totalCompileAttempts").asInt());
         assertEquals(0, root.get("events").size());
     }
+
+    @Test
+    void testJSONExportHandlesInvalidFilePath() {
+        List<eventTelemetry> events = new ArrayList<>();
+        events.add(new eventTelemetry(
+                eventTypes.COMPILATION_SUCCEEDED, "Compile OK"));
+
+        JSONFormatStrategy strategy = new JSONFormatStrategy();
+
+        String invalidPath = tempDir.resolve(
+                "missing-folder/output.json").toString();
+
+        assertDoesNotThrow(() -> strategy.generateFile(events, invalidPath));
+
+        assertFalse(new File(invalidPath).exists());
+    }
 }

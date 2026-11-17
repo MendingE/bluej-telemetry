@@ -20,16 +20,37 @@ import comp3607.telemetry.telemetryPlugin;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 
+/**
+ * BlueJ extension responsible for integrating the telemetry plugin
+ * with the BlueJ IDE.
+ *
+ * Monitors project activity, class creation, editor changes, and user
+ * inactivity. It also provides menu options and automatically exports
+ * collected telemetry data.
+ */
+
 public class bluejTelemetryExtension extends Extension {
-
+    /** Adapter that connects BlueJ events to the telemetry plugin. */
     private bluejAdapter adapter;
+    /** Main telemetry plugin responsible for recording and exporting events. */
     private telemetryPlugin plugin;
+    /** Timer responsible for periodically checking editor activity. */
     private Timer editorTimer;
+    /** Timer responsible for automatically exporting telemetry data. */
     private Timer exportTimer;
-
+    /** Names of projects currently known to the extension. */
     private final Set<String> knownProjects = new HashSet<>();
+    /** Tracks known class names for each monitored project. */
     private final Map<String, Set<String>> knownClassesByProject = new HashMap<>();
 
+    /**
+     * Initializes the extension when BlueJ starts.
+     *
+     * Registers event listeners, creates the telemetry plugin, configures
+     * the Tools menu, and starts editor monitoring and automatic exporting.
+     *
+     * @param bluej the BlueJ application instance
+     */
     @Override
     public void startup(BlueJ bluej) {
         System.out.println("BlueJ Telemetry Extension started.");
@@ -55,7 +76,20 @@ public class bluejTelemetryExtension extends Extension {
         }
     }
 
+    /**
+     * Builds the Telemetry menu in the BlueJ Tools menu.
+     *
+     * Provides options for manually exporting collected data and
+     * clearing stored telemetry events.
+     */
     private class MenuBuilder extends MenuGenerator {
+
+        /**
+         * Creates and returns the Telemetry menu item.
+         *
+         * @param bp the BlueJ package associated with the Tools menu
+         * @return the Telemetry menu containing export and clear actions
+         */
         @Override
         public javafx.scene.control.MenuItem getToolsMenuItem(BPackage bp) {
             Menu telemetryMenu = new Menu("Telemetry");
@@ -76,6 +110,14 @@ public class bluejTelemetryExtension extends Extension {
         }
     }
 
+    /**
+     * Starts periodic monitoring of open BlueJ projects and editor activity.
+     *
+     * Detects project creation and closure, class creation, editor changes,
+     * and periods of user inactivity. Monitoring runs every second.
+     *
+     * @param bluej the BlueJ application instance to monitor
+     */
     private void beginEditorPolling(BlueJ bluej) {
         editorTimer = new Timer(true);
 
@@ -166,6 +208,15 @@ public class bluejTelemetryExtension extends Extension {
         }, 0, 1000);
     }
 
+    /**
+     * Safely retrieves the name of a BlueJ project.
+     *
+     * If the project name cannot be retrieved, a fallback identifier
+     * based on the project's identity hash code is returned.
+     *
+     * @param p the BlueJ project whose name is required
+     * @return the project name, or a fallback identifier if unavailable
+     */
     private static String safeProjectName(BProject p) {
         try {
             return p.getName();
@@ -174,6 +225,11 @@ public class bluejTelemetryExtension extends Extension {
         }
     }
 
+    /**
+     * Starts a background timer that automatically exports telemetry data.
+     *
+     * Exports JSON and PDF reports to the user's Desktop every ten seconds.
+     */
     private void beginAutoExport() {
         exportTimer = new Timer(true);
         exportTimer.schedule(new TimerTask() {
@@ -194,6 +250,11 @@ public class bluejTelemetryExtension extends Extension {
         }, 10_000, 10_000);
     }
 
+    /**
+     * Manually exports the collected telemetry data to the user's Desktop.
+     *
+     * Generates both JSON and PDF files using the telemetry plugin.
+     */
     public void exportData() {
         try {
             String desktopPath = System.getProperty("user.home") + java.io.File.separator + "Desktop";
@@ -206,6 +267,12 @@ public class bluejTelemetryExtension extends Extension {
         }
     }
 
+    /**
+     * Shuts down the extension when BlueJ closes or the extension is terminated.
+     *
+     * Cancels background timers, records the end of the telemetry session,
+     * and performs a final data export.
+     */
     @Override
     public void terminate() {
         if (editorTimer != null)
@@ -218,21 +285,42 @@ public class bluejTelemetryExtension extends Extension {
         }
     }
 
+    /**
+     * Checks whether the installed BlueJ Extensions API version is supported.
+     *
+     * @return true if the major Extensions API version is 3 or higher;
+     *         false otherwise
+     */
     @Override
     public boolean isCompatible() {
         return getExtensionsAPIVersionMajor() >= 3;
     }
 
+    /**
+     * Retrieves the display name of this extension.
+     *
+     * @return the extension name
+     */
     @Override
     public String getName() {
         return "BlueJ Telemetry";
     }
 
+    /**
+     * Retrieves the current version of this extension.
+     *
+     * @return the extension version
+     */
     @Override
     public String getVersion() {
         return "1.1";
     }
 
+    /**
+     * Retrieves a brief description of this extension.
+     *
+     * @return a description of the BlueJ Telemetry extension
+     */
     @Override
     public String getDescription() {
         return "Student Coding Telemetry Analytics Extension";

@@ -70,4 +70,31 @@ public class ActivityTimeCalculatorTest {
 
         assertEquals(0, calculator.calculateActiveTimeMs());
     }
+
+    @Test
+    void testActiveTimeIsCappedAtSixtySeconds() {
+        List<eventTelemetry> events = new ArrayList<>();
+
+        events.add(new eventTelemetry(eventTypes.EDITOR_TYPED, "First edit", 1000L));
+        events.add(new eventTelemetry(eventTypes.EDITOR_TYPED, "Second edit", 121000L));
+
+        ActivityTimeCalculator calculator = new ActivityTimeCalculator(events);
+
+        assertEquals(60000L, calculator.calculateActiveTimeMs());
+    }
+
+    @Test
+    void testTypingAfterIdleStartsNewActivityPeriod() {
+        List<eventTelemetry> events = new ArrayList<>();
+
+        events.add(new eventTelemetry(eventTypes.EDITOR_TYPED, "First edit", 1000L));
+        events.add(new eventTelemetry(eventTypes.EDITOR_IDLE, "User inactive", 2000L));
+        events.add(new eventTelemetry(eventTypes.EDITOR_TYPED, "Second edit", 10000L));
+        events.add(new eventTelemetry(eventTypes.EDITOR_TYPED, "Third edit", 15000L));
+
+        ActivityTimeCalculator calculator = new ActivityTimeCalculator(events);
+
+        assertEquals(5000L, calculator.calculateActiveTimeMs());
+    }
+
 }

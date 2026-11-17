@@ -83,4 +83,69 @@ class ReportAggregatorTest {
         assertTrue(timeline.get(0).contains("Class A"));
         assertTrue(timeline.get(1).contains("Class B"));
     }
+
+    @Test
+    void testNullEventsList() {
+        ReportAggregator agg = new ReportAggregator(null);
+
+        assertEquals(0, agg.calculateTotalSessionTimeMs());
+        assertEquals(0, agg.calculateActiveTimeMs());
+        assertEquals(0, agg.calculateIdleTimeMs());
+        assertEquals(0, agg.getCompileSuccessCount());
+        assertEquals(0, agg.getCompileFailureCount());
+    }
+
+    @Test
+    void testTotalSessionTimeWithOneEvent() {
+        List<eventTelemetry> events = new ArrayList<>();
+        events.add(new eventTelemetry(eventTypes.SESSION_STARTED, "Start", 1000L));
+
+        ReportAggregator agg = new ReportAggregator(events);
+
+        assertEquals(0, agg.calculateTotalSessionTimeMs());
+    }
+
+    @Test
+    void testCompileSuccessRateWithOnlySuccessfulCompilations() {
+        List<eventTelemetry> events = new ArrayList<>();
+        events.add(new eventTelemetry(eventTypes.COMPILATION_SUCCEEDED, "Success"));
+        events.add(new eventTelemetry(eventTypes.COMPILATION_SUCCEEDED, "Success"));
+
+        ReportAggregator agg = new ReportAggregator(events);
+
+        assertEquals(1.0, agg.getCompileSuccessRate(), 0.001);
+    }
+
+    @Test
+    void testCompileSuccessRateWithOnlyFailedCompilations() {
+        List<eventTelemetry> events = new ArrayList<>();
+        events.add(new eventTelemetry(eventTypes.COMPILATION_FAILED, "Error"));
+        events.add(new eventTelemetry(eventTypes.COMPILATION_FAILED, "Another error"));
+
+        ReportAggregator agg = new ReportAggregator(events);
+
+        assertEquals(0.0, agg.getCompileSuccessRate(), 0.001);
+    }
+
+    @Test
+    void testCompileErrorFrequencyWithNoFailures() {
+        List<eventTelemetry> events = new ArrayList<>();
+        events.add(new eventTelemetry(eventTypes.COMPILATION_SUCCEEDED, "Success"));
+
+        ReportAggregator agg = new ReportAggregator(events);
+
+        assertTrue(agg.getCompileErrorFrequency().isEmpty());
+    }
+
+    @Test
+    void testClassCreationTimelineWithNoClasses() {
+        List<eventTelemetry> events = new ArrayList<>();
+        events.add(new eventTelemetry(eventTypes.COMPILATION_SUCCEEDED, "Success"));
+
+        ReportAggregator agg = new ReportAggregator(events);
+
+        assertEquals(0, agg.getClassCreationCount());
+        assertTrue(agg.getClassCreationTimeline().isEmpty());
+    }
+
 }
