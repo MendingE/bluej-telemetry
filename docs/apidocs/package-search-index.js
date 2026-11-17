@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"comp3607.telemetry"},{"l":"comp3607.telemetry.dataCollection"},{"l":"comp3607.telemetry.events"},{"l":"comp3607.telemetry.export"},{"l":"comp3607.telemetry.plugin"},{"l":"comp3607.telemetry.reporting"}];updateSearchResults();
